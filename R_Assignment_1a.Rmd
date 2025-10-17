@@ -1,0 +1,269 @@
+---
+title: "Akhtar_Zahid"
+output:
+  html_document: default
+---
+
+### Test Items starts from here - There are 5 sections - 50 points total ##########################
+
+Read each question carefully and address each element.  Do not output contents of vectors or data frames unless requested.
+
+##### Section 1: (8 points) This problem deals with vector manipulations.
+
+(1)(a)  Create a vector that contains the following, in this order, and output the final, resulting vector.  Do not round any values, unless requested.
+* A sequence of integers from 0 to 4, inclusive.
+* The number 13
+* Three repetitions of the vector c(2, -5.1, -23).
+* The arithmetic sum of 7/42, 3 and 35/42
+
+```{r test1a}
+my_vector = c(0:4,13, rep(c(2, -5.1, -23),3) , (7/42 + 3 + 35/42))
+my_vector
+
+```
+
+(1)(b)  Sort the vector created in (1)(a) in ascending order.  Output this result. Determine the length of the resulting vector and assign to "L". Output L. Generate a descending sequence starting with L and ending with 1. Add this descending sequence arithmetically the sorted vector. This is vector addition, not vector combination. Output the contents. Do not round any values.
+
+```{r test1b}
+sorted_vector <- sort(my_vector)
+sorted_vector
+L <- length(sorted_vector)
+L
+desc_sequence <- L:1
+final_vector <- sorted_vector + desc_sequence
+final_vector
+```
+
+(1)(c) Extract the first and last elements of the vector you have created in (1)(b) to form another vector of the extracted elements. Form a third vector from the elements not extracted. Output these vectors.
+
+```{r test1c}
+extracted_vector <- c(final_vector[1],final_vector[L])
+remaining_vector <- final_vector[-c(1,L)]
+```
+
+(1)(d) Use the vectors from (c) to reconstruct the vector in (b). Output this vector. Sum the elements.
+
+```{r test1d}
+
+reconstructed_vecctor <- c(extracted_vector[1], remaining_vector, extracted_vector[2])
+reconstructed_vecctor
+sum_val <- sum(reconstructed_vecctor)
+sum_val
+
+```
+
+-----
+
+##### Section 2: (10 points) The expression y = sin(x/2) + cos(x/2) is a trigonometric function.
+
+(2)(a) Create a user-defined function - via *function()* - that implements the trigonometric function above, accepts numeric values, "x," calculates and returns values "y."
+
+```{r test2a}
+trigonometric_function <- function(x){
+  y <- sin(x/2) + cos(x/2)
+  return(y)
+}
+
+```
+
+(2)(b) Create a vector, x, of 4001 equally-spaced values from -2 to 2, inclusive. Compute values for y using the vector x and your function from (2)(a).  **Do not output x or y.**  Find the value in the vector x that corresponds to the maximum value in the vector y. Restrict attention to only the values of x and y you have computed; i.e. do not interpolate. Round to 3 decimal places and output both the maximum y and corresponding x value.
+
+Finding the two desired values can be accomplished in as few as two lines of code.  Do not use packages or programs you may find on the internet or elsewhere. Do not output the other elements of the vectors x and y. Relevant coding methods are given in the *Quick Start Guide for R*.
+
+```{r test2b}
+x <- seq(-2, 2, length.out = 4001)
+y <- trigonometric_function(x)
+max_index <- which.max(y)
+x_result <- round(x[max_index], 3)
+y_result <- round(y[max_index], 3)
+x_result
+y_result
+
+```
+
+(2)(c) Plot y versus x in color, with x on the horizontal axis. Show the location of the maximum value of y determined in 2(b).  Show the values of x and y corresponding to the maximum value of y in the display. Add a title and other features such as text annotations. Text annotations may be added via *text()* for base R plots and *geom_text()* or *geom_label()* for ggplots.
+
+```{r test2c}
+
+library(ggplot2)
+df <- data.frame(x = x, y = y)
+ggplot(df, aes(x = x, y = y)) +
+  geom_line(color = "forestgreen", size = 1) +
+  geom_point(aes(x = df$x[max_index], y = df$y[max_index]),
+             color = "goldenrod", size = 3) +
+  geom_text(aes(x = df$x[max_index], y = df$y[max_index],
+                label = paste0("(", x_result, ", ", y_result, ")")),
+            vjust = -1, color = "goldenrod") +
+  ggtitle("Plot of y = sin(x/2) + cos(x/2)") +
+  xlab("x") + ylab("y") +
+  theme_minimal()
+
+```
+
+-----
+
+##### Section 3: (8 points) This problem requires finding the point of intersection of two functions.  Using the function ```y = cos(x / 2) * sin(x / 2)```, find where the curved line y = -(x/2)^3 intersects it within the range of values used in part (2) (i.e. 4001 equally-spaced values from -2 to 2).  Plot both functions on the same display, and show the point of intersection.  Present the coordinates of this point as text in the display.    
+
+```{r test3}
+
+polynomial_function <- function(x){
+  y <- -((x/2)^3)
+  return(y)
+}
+y1 <- polynomial_function(x)
+new_data_frame = data.frame(x=x,y=y,y1=y1)
+intersection_index <- which.min(abs(y - y1))
+x_intersect <- round(x[intersection_index], 3)
+y_intersect <- round(y1[intersection_index], 3)
+
+ggplot(new_data_frame, aes(x = x)) +
+  geom_line(aes(y = y, color = "cos(x/2)*sin(x/2)"), size = 1.2) +
+  geom_line(aes(y = y1, color = "-(x/2)^3"), size = 1.2, linetype = "dashed") +
+  geom_point(data = data.frame(x = x_intersect, y = y_intersect),
+           aes(x = x, y = y), color = "black", size = 3) +
+  geom_text(data = data.frame(x = x_intersect, y = y_intersect),
+          aes(x = x, y = y, label = paste0("(", x, ", ", y, ")")),
+          vjust = -1, color = "black")+
+  scale_color_manual(values = c("cos(x/2)*sin(x/2)" = "forestgreen",
+                                "-(x/2)^3" = "tomato")) +
+  ggtitle("Intersection of y = cos(x/2)*sin(x/2) and y = -(x/2)^3") +
+  xlab("x") + ylab("y") +
+  theme_minimal()
+
+
+```
+
+-----
+
+##### Section 4: (12 points) Use the "trees" dataset for the following items. This dataset has three variables (Girth, Height, Volume) on 31 felled black cherry trees.
+
+(4)(a) Use *data(trees)* to load the dataset. Check and output the structure with *str()*. Use *apply()* to return the median values for the three variables. Output these values.  Using R and logicals, output the row number and the three measurements - Girth, Height and Volume - of any trees with Girth equal to median Girth.  It is possible to accomplish this last request with one line of code.  
+
+```{r test3a}
+data(trees)
+str(trees)
+apply(trees,2,median)
+trees[trees$Girth == median(trees$Girth),]
+```
+
+(4)(b) Girth is defined as the diameter of a tree taken at 4 feet 6 inches from the ground. Convert each diameter to a radius, r. Calculate the cross-sectional area of each tree using pi times the squared radius. Present a stem-and-leaf plot of the radii, and a histogram of the radii in color. Plot Area (y-axis) versus Radius (x-axis)  in color showing the individual data points.  Label appropriately.
+
+```{r test3b}
+r = trees$Girth / 2
+area = pi*(r^2)
+trees$Radius <- r
+trees$Area <- area
+stem(trees$Area)
+hist(trees$Radius,main = "Histogram of Tree Radii",xlab = "Radius",col = "skyblue",
+     border = "white")
+
+ggplot(trees, aes(x = Radius, y = Area)) +
+  geom_point(color = "darkorange", size = 3) +
+  ggtitle("Cross-Sectional Area vs Radius") +
+  xlab("Radius") + ylab("Area") +
+  theme_minimal()
+```
+
+(4)(c) Present a horizontal, notched, colored boxplot of the areas calculated in (b). Title and label the axis.
+
+```{r test3c}
+boxplot(trees$Area,horizontal = TRUE, notch = TRUE, col = "lightgreen",
+        border = "darkgreen",main = "Boxplot of Cross-Sectional Areas of Trees",
+        xlab = "Cross-Sectional Area")
+```
+
+(4)(d) Demonstrate that the outlier revealed in the boxplot of Area is not an extreme outlier. (Note: Extreme outlier is defined as a value that falls outside the boundaries of Q1- 3*IQR and Q3+ 3*IQR.  Note that R uses Q1 -1.5*IQR and Q3+1.5*IQR as default values to identify outliers). It is possible to do this with one line of code using *boxplot.stats()* or 'manual' calculation and logicals. Identify the tree with the largest area and output on one line its row number and three measurements.
+
+```{r test3d}
+any(trees$Area < (quantile(trees$Area, 0.25) - 3 * IQR(trees$Area)) |
+    trees$Area > (quantile(trees$Area, 0.75) + 3 * IQR(trees$Area)))
+
+data.frame(Row = which.max(trees$Area), trees[which.max(trees$Area), c("Girth","Height","Volume")])
+
+```
+
+-----
+
+##### Section 5: (12 points) The exponential distribution is an example of a right-skewed distribution with outliers.  This problem involves comparing it with a normal distribution which typically has very few outliers.  
+
+5(a) Use *set.seed(124)* and *rexp()* with n = 100, rate = 5.5 to generate a random sample designated as y.  Generate a second random sample designated as x with *set.seed(127)* and *rnorm()* using n = 100, mean = 0 and sd = 0.15.  
+
+Generate a new object using *cbind(x, y)*. Do not output this object; instead, assign it to a new name. Pass this object to *apply()* and compute the inter-quartile range (IQR) for each column:  x and y. Use the function *IQR()* for this purpose. Round the results to four decimal places and present (this exercise shows the similarity of the IQR values.).
+
+For information about *rexp()*, use *help(rexp)* or *?rexp()*.  **Do not output x or y.**
+
+```{r test5a}
+set.seed(124)
+y <- rexp(n = 100, rate = 5.5)
+set.seed(127)
+x <- rnorm(n = 100, mean = 0, sd = 0.15)
+combined_data <- cbind(x, y)
+iqr_values <- apply(combined_data, 2, IQR)
+round(iqr_values, 4)
+```
+
+(5)(b) This item will illustrate the difference between a right-skewed distribution and a symmetric one.  For base R plots, use *par(mfrow = c(2, 2))* to generate a display with four diagrams; *grid.arrange()* for ggplots. On the first row, for the normal results, present a histogram and a horizontal boxplot for x in color.  For the exponential results, present a histogram and a horizontal boxplot for y in color.
+
+```{r test5b}
+library(gridExtra)
+p1 <- ggplot(data.frame(x), aes(x)) +
+  geom_histogram(fill = "skyblue", color = "white", bins = 20) +
+  ggtitle("Histogram of Normal (x)")
+
+p2 <- ggplot(data.frame(x), aes(x = "", y = x)) +
+  geom_boxplot(fill = "deepskyblue", color = "darkblue") +
+  coord_flip() +
+  ggtitle("Boxplot of Normal (x)") +
+  ylab("x values")
+
+p3 <- ggplot(data.frame(y), aes(y)) +
+  geom_histogram(fill = "tomato", color = "white", bins = 20) +
+  ggtitle("Histogram of Exponential (y)")
+
+p4 <- ggplot(data.frame(y), aes(x = "", y = y)) +
+  geom_boxplot(fill = "lightcoral", color = "darkred") +
+  coord_flip() +
+  ggtitle("Boxplot of Exponential (y)") +
+  ylab("y values")
+
+grid.arrange(p1, p2, p3, p4, nrow = 2)
+
+```
+
+(5)(c) QQ plots are useful for detecting the presence of heavy-tailed distributions. Present side-by-side QQ plots, one for each sample, using *qqnorm()* and *qqline()*.  Add color and titles. In base R plots, "cex" can be used to control the size of the plotted data points and text; "size" for ggplot2 figures. Lastly, determine if there are any extreme outliers in either sample.Remember extreme outliers are based on 3 multiplied by the IQR in the box plot. R uses a default value of 1.5 times the IQR to define outliers (not extreme) in both boxplot and boxplot stats.
+
+```{r test5c}
+# data frames for each distribution
+df_x <- data.frame(Sample = "Normal (x)", Values = x)
+df_y <- data.frame(Sample = "Exponential (y)", Values = y)
+
+# QQ Plot for Normal distribution
+p1 <- ggplot(df_x, aes(sample = Values)) +
+  stat_qq(color = "steelblue", size = 2) +            
+  stat_qq_line(color = "darkblue", linewidth = 1) +  
+  ggtitle("QQ Plot: Normal Distribution (x)") +
+  theme_minimal(base_size = 13) +                    
+  theme(plot.title = element_text(hjust = 0.5))      
+
+# QQ Plot for Exponential distribution
+p2 <- ggplot(df_y, aes(sample = Values)) +
+  stat_qq(color = "tomato", size = 2) +
+  stat_qq_line(color = "darkred", linewidth = 1) +
+  ggtitle("QQ Plot: Exponential Distribution (y)") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(hjust = 0.5))
+
+# plots side by side
+grid.arrange(p1, p2, ncol = 2)
+
+# extreme outliers (beyond 3 × IQR)
+extreme_outliers_x <- which(x < (quantile(x, 0.25) - 3 * IQR(x)) |
+                              x > (quantile(x, 0.75) + 3 * IQR(x)))
+extreme_outliers_y <- which(y < (quantile(y, 0.25) - 3 * IQR(y)) |
+                              y > (quantile(y, 0.75) + 3 * IQR(y)))
+
+# indices of any extreme outliers
+extreme_outliers_x
+extreme_outliers_y
+
+```
